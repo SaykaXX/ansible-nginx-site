@@ -1,0 +1,33 @@
+---
+- name: Настройка веб-сайта и Nginx
+  hosts: all
+  become: true
+
+  vars:
+    app_name: "Новый сайт"
+    root_dir: "/var/www/custom_site"
+    nginx_port: 8081
+
+  tasks:
+    - name: Создать каталог сайта
+      ansible.builtin.file:
+        path: "{{ root_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Сформировать HTML-страницу из шаблона
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ root_dir }}/index.html"
+        mode: "0644"
+
+    - name: Сформировать конфигурацию Nginx из шаблона
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        mode: "0644"
+
+    - name: Перечитать конфигурацию Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
