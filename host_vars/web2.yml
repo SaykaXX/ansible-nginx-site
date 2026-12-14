@@ -1,0 +1,5 @@
+---
+server_name: web2
+nginx_port: 8080
+root_dir: /var/www/web2
+conf_name: web2.conf

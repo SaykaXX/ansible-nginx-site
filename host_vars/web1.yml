@@ -1,0 +1,4 @@
+---
+server_name: web1
+root_dir: /var/www/web1
+conf_name: web1.conf

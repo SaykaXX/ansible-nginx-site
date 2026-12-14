@@ -1,12 +1,7 @@
 ---
 - name: Настройка веб-сайта и Nginx
-  hosts: local_vm
+  hosts: webservers
   become: true
-
-  vars:
-    root_dir: /var/www/site
-    nginx_port: 8086
-    app_name: My App
 
   tasks:
     - name: Установить Nginx
@@ -42,7 +37,7 @@
     - name: Сформировать конфигурацию Nginx из шаблона
       ansible.builtin.template:
         src: templates/nginx.conf.j2
-        dest: /etc/nginx/nginx.conf
+        dest: "/etc/nginx/sites-enabled/{{ conf_name }}"
         mode: "0644"
       notify: Reload nginx config
       tags:

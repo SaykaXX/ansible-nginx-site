@@ -1,0 +1,11 @@
+---
+- name: Проверка приоритета переменных
+  hosts: webservers
+
+  vars:
+    nginx_port: 9000
+
+  tasks:
+    - name: Вывод параметров хоста
+      ansible.builtin.debug:
+        msg: "Хост {{ inventory_hostname }} ({{ server_name }}): порт={{ nginx_port }}, каталог={{ root_dir }}"
