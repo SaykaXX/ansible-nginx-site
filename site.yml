@@ -5,7 +5,7 @@
 
   vars:
     root_dir: /var/www/site
-    nginx_port: 8084
+    nginx_port: 8086
     app_name: My App
 
   tasks:
@@ -13,37 +13,40 @@
       ansible.builtin.apt:
         name: nginx
         state: present
+      tags:
+        - package
 
     - name: Убедиться, что Nginx запущен
       ansible.builtin.service:
         name: nginx
         state: started
+      tags:
+        - package
 
     - name: Создать каталог сайта
       ansible.builtin.file:
         path: "{{ root_dir }}"
         state: directory
         mode: "0755"
+      tags:
+        - config
 
     - name: Сформировать HTML-страницу из шаблона
       ansible.builtin.template:
         src: templates/index.html.j2
         dest: "{{ root_dir }}/index.html"
         mode: "0644"
+      tags:
+        - config
 
     - name: Сформировать конфигурацию Nginx из шаблона
       ansible.builtin.template:
         src: templates/nginx.conf.j2
-        dest: /etc/nginx/sites-enabled/site.conf
+        dest: /etc/nginx/nginx.conf
         mode: "0644"
       notify: Reload nginx config
-
-    - name: Принудительный запуск обработчиков
-      ansible.builtin.meta: flush_handlers
-
-    - name: Отладочное сообщение
-      ansible.builtin.debug:
-        msg: "Проверка порядка выполнения после flush_handlers"
+      tags:
+        - config
 
   handlers:
     - name: Reload nginx config
