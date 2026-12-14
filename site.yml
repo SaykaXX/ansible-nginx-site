@@ -1,14 +1,24 @@
 ---
 - name: Настройка веб-сайта и Nginx
-  hosts: all
+  hosts: local_vm
   become: true
 
   vars:
-    app_name: "Новый сайт"
-    root_dir: "/var/www/custom_site"
-    nginx_port: 8081
+    root_dir: /var/www/site
+    nginx_port: 8084
+    app_name: My App
 
   tasks:
+    - name: Установить Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Убедиться, что Nginx запущен
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
     - name: Создать каталог сайта
       ansible.builtin.file:
         path: "{{ root_dir }}"
@@ -24,10 +34,19 @@
     - name: Сформировать конфигурацию Nginx из шаблона
       ansible.builtin.template:
         src: templates/nginx.conf.j2
-        dest: /etc/nginx/nginx.conf
+        dest: /etc/nginx/sites-enabled/site.conf
         mode: "0644"
+      notify: Reload nginx config
 
-    - name: Перечитать конфигурацию Nginx
+    - name: Принудительный запуск обработчиков
+      ansible.builtin.meta: flush_handlers
+
+    - name: Отладочное сообщение
+      ansible.builtin.debug:
+        msg: "Проверка порядка выполнения после flush_handlers"
+
+  handlers:
+    - name: Reload nginx config
       ansible.builtin.service:
         name: nginx
         state: reloaded
